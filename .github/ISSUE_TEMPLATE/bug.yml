@@ -1,0 +1,38 @@
+name: Dictation bug
+description: Report a problem with recording, transcription or text insertion.
+title: "[Beta] "
+body:
+  - type: markdown
+    attributes:
+      value: Use made-up examples. Leave out recordings, private transcripts and API keys.
+  - type: textarea
+    id: setup
+    attributes:
+      label: Test setup
+      description: Include distro, GNOME version, Wayland or X11, keyboard layout, target app and Lilt build if known.
+    validations:
+      required: true
+  - type: dropdown
+    id: model
+    attributes:
+      label: Selected model
+      options:
+        - Local Base English
+        - Local Small
+        - Groq Large V3
+        - Groq Turbo
+        - Unknown
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the shortcut, output mode and any focus changes.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened?
+      description: Mention whether it happens on the first recording or only after several attempts.
+    validations:
+      required: true

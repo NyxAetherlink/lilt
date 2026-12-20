@@ -1,5 +1,36 @@
+![Lilt — Speak a thought. See it in text. Voice dictation for GNOME.](docs/lilt-banner.png)
+
 # Lilt
 
-Private development build of a GTK voice dictation app for GNOME. Tap Right Alt to begin, speak, then tap again to insert text. Local Whisper and optional Groq transcription are supported.
+**Limited beta** · [Website](https://nickkronner.com/lilt) · [Testing guide](TESTING.md) · [Report a bug](https://github.com/NyxAetherlink/lilt/issues/new?template=bug.yml)
 
-The offline test uses a pre-rendered Kokoro af_heart sample. Model weights and local dependencies are excluded.
+Lilt puts spoken words at your cursor on GNOME. You can dictate a reply while keeping a link or a code snippet on your clipboard.
+
+**Tap <kbd>Right Alt</kbd> → speak → tap <kbd>Right Alt</kbd> again.** A small waveform follows your voice at the bottom of the screen. When you finish, Lilt inserts the transcript into the focused text field.
+
+> [!IMPORTANT]
+> Lilt is in limited testing. Check the wording and destination before sending or saving. This repository currently contains the beta overview and testing materials. A public installer is still in preparation.
+
+## Choose where speech is processed
+
+| Mode | Models | What happens to your audio |
+| --- | --- | --- |
+| Local | Whisper Base English or Small | Transcription runs on your computer with a local model. |
+| Groq | Whisper Large V3 or Turbo | Lilt sends the recording and any vocabulary hints to Groq with your API key. |
+
+Select a **Local** model before recording if the audio needs to stay on your device. Offline fallback can retry a failed cloud request locally. The original request may already have reached Groq.
+
+## Make it yours
+
+- **Input** — Tap twice or enable hold-to-talk with the GNOME extension.
+- **Feedback** — Choose bars or dots, pick a color, or turn on a live phrase preview.
+- **Output** — Type into the focused field by default, or switch to clipboard mode for manual pasting.
+- **Vocabulary** — Add names and technical terms that come up often.
+
+## Help test Lilt
+
+The reference setup is **Debian, GNOME 48, Wayland and PipeWire**. If you already have a beta build, start with the [two-minute check](TESTING.md#a-two-minute-check). Reports about focus changes, keyboard layouts and consecutive dictations are especially helpful.
+
+---
+
+Built by [Nick Kronner](https://nickkronner.com/). *Lilt* is the rise and fall of a voice.
