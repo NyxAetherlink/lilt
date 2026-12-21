@@ -11,6 +11,8 @@ Lilt puts spoken words at your cursor on GNOME. You can dictate a reply while ke
 > [!IMPORTANT]
 > Testing is limited. Use Lilt with caution. Check the wording and destination before sending or saving. [Read the installation guide](INSTALL.md) before switching from a source install.
 
+**[Beta 2](https://github.com/NyxAetherlink/lilt/releases/tag/v1.0.0-beta.2) · Microphone routing fix.** Lilt rejects speaker monitors and checks the input before every recording. In **Preferences → Microphone**, select an input and press **Test**. Speak for four seconds to check the level. Test audio stays in memory and is never transcribed.
+
 ## Install on Debian or Ubuntu
 
 Open the downloaded .deb in your software installer, or run the following in your download folder.
