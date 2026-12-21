@@ -1,0 +1,15 @@
+/models
+/vendor
+__pycache__/
+*.pyc
+*.log
+*.pcm
+/checks/preview.png
+.env
+settings.json
+*.wav
+.env.*
+*.key
+*.pem
+.right-alt-added
+PROJECT.md

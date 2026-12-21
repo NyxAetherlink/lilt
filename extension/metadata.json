@@ -1,0 +1,9 @@
+{
+  "name": "Lilt Dictation",
+  "uuid": "lilt@nyxaetherlink.github.io",
+  "description": "Toggle dictation from the panel, see a live voice meter and paste into the original window.",
+  "version": 1,
+  "shell-version": [
+    "48"
+  ]
+}

@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=Lilt
+GenericName=Voice Dictation
+Comment=Dictate in any app with Groq or local Whisper
+Exec=@BIN@
+Icon=io.github.nyxaetherlink.Lilt
+Terminal=false
+StartupNotify=true
+Categories=Utility;Accessibility;
+Keywords=voice;dictation;speech;transcription;whisper;groq;
+Actions=Toggle;Preferences;
+X-GNOME-UsesNotifications=true
+
+[Desktop Action Toggle]
+Name=Start or finish dictation
+Exec=@BIN@ --toggle
+
+[Desktop Action Preferences]
+Name=Preferences
+Exec=@BIN@ --preferences

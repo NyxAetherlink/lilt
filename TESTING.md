@@ -22,7 +22,7 @@ Use this guide with a configured beta build. The current test environment is Deb
 
 ## Before wider testing
 
-- [ ] Verify a clean install, including the Right Alt binding and model setup. The development installer still assigns Super+Shift+V.
+- [ ] Verify a clean install, including the Right Alt binding and model setup.
 - [ ] Test a fresh sign-in and three consecutive recordings in both a GTK editor and a browser.
 - [ ] Check spacing, focus changes, clipboard preservation and recovery after a missing input engine.
 - [ ] Confirm uninstall restores the previous shortcut and input settings.

@@ -9,7 +9,7 @@ Lilt puts spoken words at your cursor on GNOME. You can dictate a reply while ke
 **Tap <kbd>Right Alt</kbd> → speak → tap <kbd>Right Alt</kbd> again.** A small waveform follows your voice at the bottom of the screen. When you finish, Lilt inserts the transcript into the focused text field.
 
 > [!IMPORTANT]
-> Lilt is in limited testing. Check the wording and destination before sending or saving. This repository currently contains the beta overview and testing materials. A public installer is still in preparation.
+> Lilt is in limited testing. Check the wording and destination before sending or saving. [Install the beta from source](INSTALL.md). A packaged release is still in preparation.
 
 ## Choose where speech is processed
 

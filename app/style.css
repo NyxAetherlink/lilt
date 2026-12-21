@@ -1,0 +1,11 @@
+.hero { background: linear-gradient(118deg,#161831,#292147 58%,#3b2544); border-radius: 23px; color: #faf7ff; }
+.hero .head { font-weight: 700; font-size: 16px; letter-spacing: .15px; }
+.hero .hint { font-size: 12px; color: #ddd5f5; }
+.hero .mic { background: #f5efff; color: #321b57; min-height: 34px; }
+.hero .mic:hover { background: #ddd0ff; }
+.hero .mic:active { background: #c5aaff; }
+.hero .mic:disabled { opacity: .82; }
+.hero .circular { background: alpha(white,.13); color: white; }
+textview.result, textview.result > text { background: transparent; }
+textview.result { font-size: 15px; }
+window.lilt { --accent-bg-color: #7951c5; }
