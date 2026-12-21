@@ -6,7 +6,7 @@ from gi.repository import Secret, GLib
 from engine import MODELS
 DIR=Path(GLib.get_user_config_dir())/'lilt'
 DEFAULT=dict(endpoint="",custom_model="",model="groq",fallback=True,language="en",clipboard=False,banners=False,hold=False,preview=False,compact=True,style="Bars",color="Aurora",
-             vocabulary="GNOME, Groq, Lilt, Wayland")
+             microphone="",vocabulary="GNOME, Groq, Lilt, Wayland")
 SCHEMA=Secret.Schema.new("io.github.nyxaetherlink.Lilt",Secret.SchemaFlags.NONE,
                        {"provider":Secret.SchemaAttributeType.STRING})
 def get_key(provider="groq"):

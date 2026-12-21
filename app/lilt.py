@@ -8,7 +8,7 @@ gi.require_version("Gtk","4.0")
 gi.require_version("Adw","1")
 from gi.repository import Gio,GLib,Gtk,Gdk,Adw
 import prefs,engine,models
-from capture import Capture
+from capture import Capture, InputError, inputs
 
 ID="io.github.nyxaetherlink.Lilt"
 UUID="lilt@nyxaetherlink.github.io"
@@ -54,6 +54,7 @@ class Lilt(Adw.Application):
         self.preview_running=False
         self.held=False
         self.locked=False
+        self.mic_test=None
 
     def do_startup(self):
         Adw.Application.do_startup(self)
@@ -344,11 +345,69 @@ class Lilt(Adw.Application):
         save.connect("clicked",configure)
         forget.connect("clicked",configure)
 
+    def microphone_group(self,dialog):
+        group=Adw.PreferencesGroup(title="Microphone")
+        row=Adw.ComboRow(title="Input",sensitive=False)
+        group.add(row)
+        status=Adw.ActionRow(title="Test microphone",subtitle="Four seconds · not saved or transcribed")
+        meter=Gtk.LevelBar(valign=Gtk.Align.CENTER,width_request=80)
+        button=Gtk.Button(label="Test",valign=Gtk.Align.CENTER,sensitive=False)
+        status.add_suffix(meter);status.add_suffix(button)
+        group.add(status)
+
+        def populate(devices,error):
+            names=["",*devices]
+            labels=["System default",*(item[0] for item in devices.values())]
+            selected=self.cfg["microphone"]
+            if selected not in names:
+                names.append(selected);labels.append("Disconnected microphone")
+            row.set_model(Gtk.StringList.new(labels))
+            row.set_selected(names.index(selected))
+            def choose(widget,*_):
+                self.cfg["microphone"]=names[widget.get_selected()]
+                prefs.save(self.cfg)
+            row.connect("notify::selected",choose)
+            row.set_sensitive(True)
+            button.set_sensitive(True)
+            if error:status.set_subtitle(error)
+        def load():
+            try:devices,_=inputs()
+            except InputError as exc:GLib.idle_add(populate,{},str(exc))
+            else:GLib.idle_add(populate,devices,None)
+        worker(load)
+
+        def finished(rec,data,error):
+            if self.mic_test is not rec:return
+            self.mic_test=None
+            meter.set_value(0)
+            row.set_sensitive(True);button.set_sensitive(True)
+            status.set_subtitle(error or "Microphone working")
+        def start(*_):
+            if self.locked or self.state!="idle" or self.mic_test:
+                status.set_subtitle("Finish recording first.");return
+            row.set_sensitive(False);button.set_sensitive(False)
+            status.set_subtitle("Speak now…")
+            rec=Capture(finished,microphone=self.cfg["microphone"])
+            self.mic_test=rec
+            def tick():
+                if self.mic_test is not rec:return False
+                meter.set_value(rec.level)
+                if time.monotonic()-rec.start<4:return True
+                rec.stop()
+                return False
+            GLib.timeout_add(70,tick)
+        def close(*_):
+            if self.mic_test:self.mic_test.stop()
+        button.connect("clicked",start)
+        dialog.connect("closed",close)
+        return group
+
     def preferences(self):
         self.present_main()
         if self.win.get_visible_dialog():return
         dialog=Adw.PreferencesDialog(title="Preferences")
         page=Adw.PreferencesPage(title="Dictation");dialog.add(page)
+        page.add(self.microphone_group(dialog))
         acct=Adw.PreferencesGroup(title="Groq",description="Cloud models send recorded audio to Groq. The key stays in GNOME Keyring and is used to authenticate requests.")
         appearance=Adw.PreferencesGroup(title="Recording indicator",description="A small waveform at the bottom of the screen follows your voice.")
         self.add_providers(page)
@@ -513,7 +572,7 @@ class Lilt(Adw.Application):
             if self.tick_id:GLib.source_remove(self.tick_id);self.tick_id=None
         elif not self.tick_id:self.tick_id=GLib.timeout_add(70,self.animate)
     def toggle(self,external):
-        if self.locked:return
+        if self.locked or self.mic_test:return
         if self.state=="listen":
             self.set_state("stop");self.record.stop();return
         if self.state!="idle":return
@@ -549,7 +608,7 @@ class Lilt(Adw.Application):
                 self.indicator=subprocess.Popen(args,stdin=subprocess.PIPE,text=True,env=dict(os.environ,GDK_BACKEND="x11"))
             except OSError:
                 self.indicator=None
-        self.record=Capture(self.end_capture)
+        self.record=Capture(self.end_capture,microphone=self.settings["microphone"])
         self.header.set_text("Listening   00:00")
         self.set_state("listen");self.emit_state("begin",json.dumps([self.settings["compact"],self.settings["style"],self.settings["color"]]))
         self.notify("Lilt is listening",self.current+"  ·  "+KEY+" to finish",True)
@@ -612,6 +671,7 @@ class Lilt(Adw.Application):
             self.emit_state("clear")
         self.auto=False
     def cancel(self):
+        if self.mic_test:self.mic_test.stop()
         if self.state=="idle":return
         self.job+=1
         if self.record:self.record.stop();self.record=None

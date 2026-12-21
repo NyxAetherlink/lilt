@@ -5,9 +5,9 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 src = Path(__file__).resolve().parents[1]
-version = "1.0.0~beta1"
+version = "1.0.0~beta2"
 app_id = "io.github.nyxaetherlink.Lilt"
-output = src / "dist" / "lilt_1.0.0-beta.1_all.deb"
+output = src / "dist" / "lilt_1.0.0-beta.2_all.deb"
 output.parent.mkdir(exist_ok=True)
 
 
@@ -28,7 +28,7 @@ def packaged(name):
     if name == "engine.py":
         code = code.replace('BASE/"models"', data+'/"models"')
     if name == "lilt.py":
-        code = code.replace('version="1.0"', 'version="1.0.0-beta.1"')
+        code = code.replace('version="1.0"', 'version="1.0.0-beta.2"')
     if name == "integrate.py":
         # Reuse the shortcut conflict checks and ownership marker. dpkg owns
         # all desktop files, so no per-user copies or symlinks are needed.

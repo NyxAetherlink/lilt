@@ -15,7 +15,8 @@ Use this guide with a configured beta build. The current test environment is Deb
 
 | Symptom | What to check |
 | --- | --- |
-| The waveform stays flat | Open GNOME Settings → Sound → Input. Check the selected device and input meter. |
+| The waveform stays flat | In Preferences → Microphone, choose an input and press Test. Speak for four seconds. This audio is not saved or transcribed. Check mute and input volume in GNOME Sound. |
+| A microphone is disconnected | Reconnect it or reopen Preferences and choose another input. Lilt never switches microphones mid-recording. |
 | The transcript stays in Lilt | Copy it from the transcript view. Note the target app and whether you changed focus. |
 | Right Alt does nothing | Try **Start dictation** in Lilt. Check the extension, keyboard layout and other dictation shortcuts. |
 | The wrong model appears | Check whether offline fallback ran. A missing key or a failed Groq request can trigger it. |

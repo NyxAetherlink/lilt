@@ -2,14 +2,14 @@
 
 ## Debian package
 
-[Download the public beta](https://github.com/NyxAetherlink/lilt/releases/download/v1.0.0-beta.1/lilt_1.0.0-beta.1_all.deb). This package targets Debian 13 with GNOME Shell 48, Wayland, PipeWire and IBus. Ubuntu GNOME support is experimental.
+[Download the public beta](https://github.com/NyxAetherlink/lilt/releases/download/v1.0.0-beta.2/lilt_1.0.0-beta.2_all.deb). This package targets Debian 13 with GNOME Shell 48, Wayland, PipeWire and IBus. Ubuntu GNOME support is experimental.
 
 **Switching from source?** Quit Lilt and remove its per-user integration first using `python3 "$HOME/.local/share/lilt/app/integrate.py" --remove`. The packaged version shares preferences and keyring entries, but downloads its own models in `~/.local/share/lilt-deb`. Keep the original files if you plan to switch back.
 
 Open the .deb with your graphical package installer or run this from the directory containing the download.
 
 ```sh
-sudo apt install ./lilt_1.0.0-beta.1_all.deb
+sudo apt install ./lilt_1.0.0-beta.2_all.deb
 ```
 
 **Ubuntu GNOME (experimental)** — On GNOME versions other than 48, use Start dictation in Lilt and copy the result. The package skips Right Alt setup. Requires GNOME 46 or newer and libadwaita 1.5 or newer. Ubuntu has not been tested on a native installation.

@@ -11,7 +11,7 @@ app.notify=lambda *a:None
 def tap():subprocess.Popen([sys.executable, "-Es",str(engine.BASE/"app"/"lilt.py"),"--toggle"])
 proc='import time,sys;sys.stdout.buffer.write(open("checks/synthetic.pcm","rb").read());sys.stdout.flush();time.sleep(10)'
 Path("checks/synthetic.pcm").write_bytes(engine.example())
-lilt.Capture=lambda finish:Capture(finish,[sys.executable,"-c",proc])
+lilt.Capture=lambda finish, **kwargs:Capture(finish,[sys.executable,"-c",proc], **kwargs)
 def enter():
     app.win.hide()
     app.editorwindow=Gtk.Window(title="Lilt test entry",default_width=630,default_height=110)
