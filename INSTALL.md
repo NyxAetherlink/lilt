@@ -7,7 +7,7 @@ The tested configuration is Debian with GNOME 48, Wayland, PipeWire, IBus and a 
 On Debian, install the desktop bindings and speech sample utilities.
 
 ```sh
-sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-gtk-3.0 gir1.2-adw-1 gir1.2-secret-1 gir1.2-ibus-1.0 python3-requests pipewire-bin espeak-ng ffmpeg
+sudo apt install python3-pip python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-gtk-3.0 gir1.2-adw-1 gir1.2-secret-1 gir1.2-ibus-1.0 python3-requests pipewire-bin espeak-ng ffmpeg
 ```
 
 From the repository root, copy the application and extension into your user directory. If you already have a development install, back up any local edits first.
