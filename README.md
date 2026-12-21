@@ -21,10 +21,13 @@ See the two Right Alt taps and the actual transcript from a local Whisper test. 
 
 | Mode | Models | What happens to your audio |
 | --- | --- | --- |
-| Local | Whisper Base English or Small | Transcription runs on your computer with a local model. |
+| Local | Tiny, Tiny English, Base English, Base multilingual or Small | Transcription runs on your computer with a local model. |
+| Custom | OpenAI-compatible speech-to-text server | Your configured server receives the recording and vocabulary hints. |
 | Groq | Whisper Large V3 or Turbo | Lilt sends the recording and any vocabulary hints to Groq with your API key. |
 
-Select a **Local** model before recording if the audio needs to stay on your device. Offline fallback can retry a failed cloud request locally. The original request may already have reached Groq.
+In **Preferences → Local models**, click **Download** beside a model. Start with Base English for English dictation. Tiny saves space but may miss more words. For a different server, follow the [custom provider setup](INSTALL.md#choose-a-transcription-engine).
+
+Select a **Local** model before recording if the audio needs to stay on your device. Offline fallback can retry a failed cloud request locally. The original request may already have reached your provider.
 
 ## Make it yours
 

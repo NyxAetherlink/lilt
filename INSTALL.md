@@ -24,15 +24,9 @@ Sign out and back in to load the GNOME extension. If the installer reports a sho
 
 **Groq** — Open Lilt → Preferences and enter your own Groq key. Lilt stores it in the desktop keyring. Cloud transcription sends audio and vocabulary hints to Groq.
 
-**Local Whisper** — Install Python dependencies into the app's vendor directory. Use the system Python with pip available.
+**Local Whisper** — In Preferences → Local models, click Download. Lilt installs the runtime from PyPI into its own directory on first use and verifies the model from Hugging Face before installing it. Select the downloaded model under Transcription. Base English (148 MB) works with the built-in sample. Tiny and Tiny English are about 78 MB each. Base multilingual is 148 MB and Small is 488 MB.
 
-```sh
-cd "$HOME/.local/share/lilt"
-mkdir -p models
-python3 -m pip install --target vendor pywhispercpp==1.5.1 numpy==2.3.5
-```
-
-Download the desired GGML model from [whisper.cpp models](https://huggingface.co/ggerganov/whisper.cpp/tree/main). Save `ggml-base.en.bin` as `models/base.bin` or `ggml-small.bin` as `models/small.bin`. Choose the corresponding Local model in Lilt. The local sample uses Base English.
+**Custom provider** — In Preferences → Custom provider, enter the complete OpenAI-compatible transcription URL, model ID and optional dedicated key. Use HTTPS for remote servers. Local servers can use URLs such as `http://127.0.0.1:8000/v1/audio/transcriptions`. The server must accept a multipart WAV upload and return JSON with a text field. Save, then select Custom under Transcription. Only use servers you trust with your audio and vocabulary. Keys are stored per URL in the desktop keyring. Leaving the key blank reuses any saved key for that URL. Use Forget key for this URL to remove it.
 
 ## Verify and remove
 

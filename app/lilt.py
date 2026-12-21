@@ -7,7 +7,7 @@ import gi,cairo
 gi.require_version("Gtk","4.0")
 gi.require_version("Adw","1")
 from gi.repository import Gio,GLib,Gtk,Gdk,Adw
-import prefs,engine
+import prefs,engine,models
 from capture import Capture
 
 ID="io.github.nyxaetherlink.Lilt"
@@ -38,6 +38,7 @@ class Lilt(Adw.Application):
         self.cfg=prefs.load()
         self.state="idle"
         self.has_key=False
+        self.downloading=False
         self.win=self.record=self.tick_id=None
         self.job=0
         self.input_external=False
@@ -240,15 +241,109 @@ class Lilt(Adw.Application):
     def change_model(self,widget,*_):
         self.cfg["model"]=MODELS[widget.get_selected()]
         prefs.save(self.cfg);self.update_model()
+    def available_fallback(self):
+        if not self.cfg["fallback"] or not models.runtime_ready():
+            return None
+        for name in ("small","base","base_multi","tiny_en","tiny"):
+            if name in ("base","tiny_en") and self.cfg["language"]!="en":
+                continue
+            if models.ready(name):
+                return name
+        return None
+
     def update_model(self):
         name=self.cfg["model"]
         online=name in engine.CLOUD
         self.engine.set_subtitle(("Audio goes to Groq" if self.has_key else "Groq key required") if online else "Audio stays on this device")
+        self.key_row.set_title("Connect Groq")
         self.key_row.set_visible(online and not self.has_key)
-        self.key_row.set_subtitle("Using local Whisper Small for now" if self.cfg["fallback"] else "Add a key before recording")
+        fallback=self.available_fallback()
+        self.key_row.set_subtitle("Using "+engine.LABELS[fallback] if fallback else "Add a key or download a local model")
+        if name=="custom":
+            self.key_row.set_visible(True)
+            self.key_row.set_title("Configure provider")
+            self.key_row.set_subtitle(self.cfg["custom_model"] or "Enter the model and transcription URL")
+            self.engine.set_subtitle(self.cfg["endpoint"] or "Provider setup required")
+        elif not online:
+            missing = not (models.ready(name) and models.runtime_ready())
+            self.key_row.set_visible(missing)
+            self.key_row.set_title("Download local model")
+            self.key_row.set_subtitle("Open Preferences → Local models")
         if self.state=="idle":
             self.header.set_text("Ready to dictate")
             self.wave.queue_draw()
+    def add_providers(self,page):
+        group=Adw.PreferencesGroup(title="Local models",description="Download from Hugging Face. First use also installs the Whisper runtime from PyPI.")
+        page.add(group)
+        buttons=[]
+        def download(button,name):
+            if self.downloading:
+                return
+            self.downloading=True
+            for item in buttons:
+                item.set_sensitive(False)
+            button.set_label("Starting…")
+            def finish(message):
+                self.downloading=False
+                button.set_label(message)
+                for item in buttons:
+                    item.set_sensitive(True)
+                self.update_model()
+            def install():
+                try:
+                    models.install(name,lambda text:GLib.idle_add(button.set_label,text))
+                except Exception:
+                    GLib.idle_add(finish,"Retry")
+                    GLib.idle_add(self.toast_msg,"Download failed. Check pip, storage and connection.")
+                else:
+                    GLib.idle_add(finish,"Installed")
+            worker(install)
+        for name,(label,_,size,_) in models.CATALOG.items():
+            row=Adw.ActionRow(title=label,subtitle=f"{size/1e6:.0f} MB")
+            installed=models.ready(name) and models.runtime_ready()
+            button=Gtk.Button(label="Installed" if installed else "Download",valign=Gtk.Align.CENTER)
+            button.connect("clicked",download,name)
+            buttons.append(button)
+            row.add_suffix(button)
+            group.add(row)
+        custom=Adw.PreferencesGroup(title="Custom provider",description="OpenAI-compatible transcription. Audio and vocabulary go to the saved URL when Custom is selected. Use a dedicated key.")
+        page.add(custom)
+        url=Adw.EntryRow(title="Full URL ending in /audio/transcriptions")
+        url.set_text(self.cfg["endpoint"])
+        model=Adw.EntryRow(title="Model ID")
+        model.set_text(self.cfg["custom_model"])
+        secret=Adw.PasswordEntryRow(title="API key · leave blank to reuse for this URL")
+        save=Gtk.Button(label="Save provider")
+        forget=Gtk.Button(label="Forget key for this URL")
+        status=Gtk.Label(wrap=True)
+        for widget in (url,model,secret,save,forget,status):
+            custom.add(widget)
+        def configure(button):
+            try:
+                target=engine.endpoint(url.get_text().strip())
+                value=secret.get_text().strip()
+                identifier=model.get_text().strip()
+                if button==forget:
+                    prefs.set_key("",target)
+                    secret.set_text("")
+                    status.set_text("Key removed")
+                    return
+                if not identifier:
+                    raise engine.Problem("Enter the model ID")
+                if value:
+                    prefs.set_key(value,target)
+                    secret.set_text("")
+                self.cfg.update(endpoint=target,custom_model=identifier)
+                prefs.save(self.cfg)
+                self.update_model()
+                status.set_text("Saved. Choose Custom under Transcription.")
+            except engine.Problem as error:
+                status.set_text(str(error))
+            except Exception:
+                status.set_text("Could not save. Check the keyring and settings.")
+        save.connect("clicked",configure)
+        forget.connect("clicked",configure)
+
     def preferences(self):
         self.present_main()
         if self.win.get_visible_dialog():return
@@ -256,6 +351,7 @@ class Lilt(Adw.Application):
         page=Adw.PreferencesPage(title="Dictation");dialog.add(page)
         acct=Adw.PreferencesGroup(title="Groq",description="Cloud models send recorded audio to Groq. The key stays in GNOME Keyring and is used to authenticate requests.")
         appearance=Adw.PreferencesGroup(title="Recording indicator",description="A small waveform at the bottom of the screen follows your voice.")
+        self.add_providers(page)
         page.add(appearance)
         def select(row,pspec,key,choices):
             self.cfg[key]=choices[row.get_selected()]
@@ -320,7 +416,7 @@ class Lilt(Adw.Application):
             ("hold","Hold Right Alt to talk","Release to finish. Turn off to tap once to start and again to finish. Requires the GNOME extension."),
             ("compact","Compact indicator","Show a small waveform without the timer or model name."),
             ("preview","Live words","Preview recent speech locally every few seconds. The final transcript may differ."),
-            ("fallback","Offline fallback","If Groq fails or has no key, try local Small, then Base."),
+            ("fallback","Offline fallback","Try installed local models after a provider error."),
             ("banners","Desktop notifications","Show listening and transcription banners when the panel is unavailable."),
             ("clipboard","Copy to clipboard","Copy finished dictation instead of typing at the cursor. Leave off to preserve your clipboard.")):
             sw=Adw.SwitchRow(title=title,subtitle=sub,active=self.cfg[k])
@@ -328,11 +424,11 @@ class Lilt(Adw.Application):
             (appearance if k in ("compact","preview","banners") else options).add(sw)
         page.add(acct)
         langs=["en","","es","fr","de","it","pt","ja","ko","zh"]
-        lang=Adw.ComboRow(title="Language",subtitle="Base always uses English",model=Gtk.StringList.new(["English","Detect automatically","Spanish","French","German","Italian","Portuguese","Japanese","Korean","Chinese"]))
+        lang=Adw.ComboRow(title="Language",subtitle="English-only models ignore language selection",model=Gtk.StringList.new(["English","Detect automatically","Spanish","French","German","Italian","Portuguese","Japanese","Korean","Chinese"]))
         lang.set_selected(langs.index(self.cfg["language"]) if self.cfg["language"] in langs else 0)
         def choose(w,*a):self.cfg.update(language=langs[w.get_selected()]);prefs.save(self.cfg)
         lang.connect("notify::selected",choose);options.add(lang)
-        voc=Adw.PreferencesGroup(title="Vocabulary",description="Separate names and technical terms with commas. These hints accompany audio when you choose Groq.")
+        voc=Adw.PreferencesGroup(title="Vocabulary",description="Separate names and technical terms with commas. These hints accompany audio sent to providers.")
         page.add(voc)
         entry=Adw.EntryRow(title="Words and names");entry.set_text(self.cfg["vocabulary"])
         def vocab(w):
@@ -421,7 +517,12 @@ class Lilt(Adw.Application):
         if self.state=="listen":
             self.set_state("stop");self.record.stop();return
         if self.state!="idle":return
-        if self.cfg["model"] in engine.CLOUD and not self.has_key and not self.cfg["fallback"]:
+        name=self.cfg["model"]
+        if name=="custom" and not (self.cfg["endpoint"] and self.cfg["custom_model"]):
+            self.preferences();return
+        if name in models.CATALOG and not (models.ready(name) and models.runtime_ready()):
+            self.preferences();return
+        if name in ("groq","turbo") and not self.has_key and not self.available_fallback():
             self.preferences();return
         self.job+=1
         self.settings=self.cfg.copy()
@@ -437,7 +538,7 @@ class Lilt(Adw.Application):
             except (ImportError,ValueError,GLib.Error,RuntimeError):
                 self.keyboard=None
         self.current=engine.LABELS[self.settings["model"]]
-        if not self.has_key and self.settings["model"] in engine.CLOUD:self.current=engine.LABELS["small"]
+        if not self.has_key and self.settings["model"] in ("groq","turbo"):self.current=engine.LABELS[self.available_fallback() or self.settings["model"]]
         self.meter=[0.0]*63;self.clock=0
         self.next_preview=1.5
         self.phrase=""
@@ -472,7 +573,7 @@ class Lilt(Adw.Application):
             if sample:data=engine.example()
             key=""
             if cfg["model"] in engine.CLOUD:
-                try:key=prefs.get_key()
+                try:key=prefs.get_key(cfg["endpoint"] if cfg["model"]=="custom" else "groq")
                 except Exception:pass
             if self.job!=job:return
             out=engine.transcribe(data,cfg,key,lambda n:GLib.idle_add(self.progress,job,n))

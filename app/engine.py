@@ -3,11 +3,19 @@ import io, json, os, re, subprocess, sys, wave
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
-MODELS = {"groq":"whisper-large-v3", "turbo":"whisper-large-v3-turbo",
-          "small":"small.bin", "base":"base.bin"}
-LABELS = {"groq":"Groq · Large V3", "turbo":"Groq · Turbo",
-          "small":"Local · Small", "base":"Local · Base English"}
-CLOUD = ("groq", "turbo")
+from urllib.parse import urlsplit
+from models import CATALOG
+from threading import Lock
+
+_local_lock = Lock()
+
+MODELS = {"groq":"whisper-large-v3", "turbo":"whisper-large-v3-turbo", "custom":""}
+CLOUD = tuple(MODELS)
+LABELS = {"groq":"Groq · Large V3", "turbo":"Groq · Turbo", "custom":"Custom · OpenAI-compatible"}
+for name, (label, *_) in CATALOG.items():
+    MODELS[name] = name + ".bin"
+    LABELS[name] = "Local · " + label
+
 class Problem(Exception): pass
 
 def wav_bytes(data):
@@ -26,28 +34,55 @@ def example():
     except (OSError,subprocess.SubprocessError):
         raise Problem("The sample needs espeak-ng and FFmpeg.")
 
-def cloud(data, name, key, words, lang):
+def endpoint(url):
+    try:
+        parsed = urlsplit(url)
+        port = parsed.port
+    except ValueError:
+        raise Problem("Invalid transcription URL") from None
+    local = parsed.hostname in ("localhost", "127.0.0.1", "::1")
+    if (not parsed.hostname or parsed.username is not None or parsed.query or parsed.fragment
+            or any(c.isspace() or c == chr(92) for c in url)
+            or not (parsed.scheme == "https" or (local and parsed.scheme == "http"))
+            or not parsed.path.endswith("/audio/transcriptions")):
+        raise Problem("Use an HTTPS transcription URL or local HTTP ending in /audio/transcriptions")
+    return url
+
+
+def cloud(data, name, key, words, lang, cfg=None):
     import requests
-    fields={"model":MODELS[name],"response_format":"json","temperature":"0"}
+    custom = name == "custom"
+    url = endpoint(cfg["endpoint"]) if custom else "https://api.groq.com/openai/v1/audio/transcriptions"
+    provider = "Custom provider" if custom else "Groq"
+    model = cfg["custom_model"] if custom else MODELS[name]
+    fields={"model":model,"response_format":"json"}
+    if not custom:
+        fields["temperature"]="0"
     if lang: fields["language"]=lang
     if words: fields["prompt"]=words[:360]
     try:
         with requests.Session() as session:
             session.trust_env=False
-            r=session.post("https://api.groq.com/openai/v1/audio/transcriptions",
-                headers={"Authorization":"Bearer "+key},files={"file":("clip.wav",wav_bytes(data),"audio/wav")},
+            r=session.post(url,
+                headers={"Authorization":"Bearer "+key} if key else {},files={"file":("clip.wav",wav_bytes(data),"audio/wav")},
                 data=fields,timeout=(5,48),allow_redirects=False)
-            if r.status_code in (401,403): raise Problem("Check your Groq key")
-            if r.status_code==429: raise Problem("Groq rate limit reached")
-            if r.status_code!=200: raise Problem(f"Groq returned {r.status_code}")
+            if r.status_code in (401,403): raise Problem(provider+" rejected the key")
+            if r.status_code==429: raise Problem(provider+" rate limit reached")
+            if r.status_code!=200: raise Problem(f"{provider} returned {r.status_code}")
             msg=r.json()
             if not isinstance(msg,dict) or not isinstance(msg.get("text"),str):
-                raise Problem("Groq returned an unreadable response")
+                raise Problem(provider+" returned an unreadable response")
             return msg["text"].strip()
     except (requests.RequestException,ValueError):
-        raise Problem("Groq unavailable")
+        raise Problem(provider+" unavailable")
 
 def local(data, name, words, lang):
+    # A live preview and a final transcript must not load two models at once.
+    with _local_lock:
+        return _local(data, name, words, lang)
+
+
+def _local(data, name, words, lang):
     path=BASE/"models"/MODELS[name]
     if not path.is_file(): raise Problem("Local model missing")
     try:
@@ -66,13 +101,18 @@ def transcribe(data,cfg,key,progress=lambda name:None):
     names=[requested]
     if requested in CLOUD and cfg["fallback"]:
         names.extend(["small","base"] if cfg.get("language","en")=="en" else ["small"])
+        for extra in ("base_multi","tiny_en","tiny"):
+            if extra=="tiny_en" and cfg.get("language")!="en":
+                continue
+            if (BASE/"models"/MODELS[extra]).is_file():
+                names.append(extra)
     reasons=[]
     for name in names:
         try:
-            if name in CLOUD and not key: raise Problem("No Groq key")
+            if name in ("groq","turbo") and not key: raise Problem("No Groq key")
             progress(name)
             args=(cfg.get("vocabulary",""),cfg.get("language","en"))
-            text=cloud(data,name,key,*args) if name in CLOUD else local(data,name,*args)
+            text=cloud(data,name,key,*args,cfg=cfg) if name in CLOUD else local(data,name,*args)
             if not text or text.strip().upper() in ("[BLANK_AUDIO]","[SILENCE]","[NO_SPEECH]"): raise Problem("No speech recognized")
             # Preserve wording and punctuation; avoid pasting control sequences.
             text=re.sub(r"[\x00-\x1f\x7f]+"," ",text).strip()
