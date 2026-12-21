@@ -11,6 +11,12 @@ Lilt puts spoken words at your cursor on GNOME. You can dictate a reply while ke
 > [!IMPORTANT]
 > Lilt is in limited testing. Check the wording and destination before sending or saving. [Install the beta from source](INSTALL.md). A packaged release is still in preparation.
 
+## [Watch a dictation replay](https://nickkronner.com/lilt#demo)
+
+[![Lilt listening in a travel note with the Aurora waveform](docs/dictation-demo.png)](https://nickkronner.com/lilt#demo)
+
+See the two Right Alt taps and the actual transcript from a local Whisper test. The replay runs in your browser without microphone access.
+
 ## Choose where speech is processed
 
 | Mode | Models | What happens to your audio |
