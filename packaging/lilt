@@ -1,0 +1,50 @@
+#!/bin/sh
+set -eu
+umask 077
+root=$(dirname "$(readlink -f "$0")")/../share/lilt
+state="$HOME/.local/share/lilt-deb"
+mkdir -p "$state"
+setup() {
+    if output=$(/usr/bin/python3 -EsB "$root/app/integrate.py" "$@" 2>&1); then
+        printf '%s\n' "$output"
+    else
+        printf '%s\n' "$output" >&2
+        zenity --error --no-markup --title=Lilt --text="$output" || true
+        return 1
+    fi
+}
+case "${1:-}" in
+    --remove-shortcut|--quit|--cancel) ;;
+    *)
+        case "$(LC_ALL=C gnome-shell --version 2>/dev/null || true)" in
+            "GNOME Shell 48."*|"GNOME Shell 48") ;;
+            *)
+                if [ ! -e "$state/app-only" ] || [ "${1:-}" = --setup ] || [ "${1:-}" = --enable-shortcut ]; then
+                    zenity --info --title=Lilt --text="Right Alt integration requires GNOME 48. Use Start dictation in Lilt and copy the transcript. This mode is experimental." || true
+                    touch "$state/app-only"
+                fi
+                case "${1:-}" in
+                    --setup|--enable-shortcut) exit 1 ;;
+                    --press|--release|--toggle) exit 0 ;;
+                esac
+                exec /usr/bin/python3 -EsB "$root/app/lilt.py" "$@"
+                ;;
+        esac ;;
+esac
+case "${1:-}" in
+    --remove-shortcut) setup --remove; touch "$state/asked"; exit 0 ;;
+    --enable-shortcut) setup; touch "$state/asked"; exit 0 ;;
+    --setup|'')
+        if [ ! -e "$state/asked" ] || [ "${1:-}" = --setup ]; then
+            if zenity --question --title=Lilt --ok-label="Enable Right Alt" --cancel-label="Skip" --text="Use Right Alt to start and stop dictation? This reserves Right Alt across GNOME and enables the Lilt extension. Skip if you type with AltGr."; then
+                if setup; then
+                    touch "$state/asked"
+                    zenity --info --title=Lilt --text="Sign out and back in to load the GNOME extension. Choose a transcription provider in Lilt before dictating." || true
+                fi
+            else
+                touch "$state/asked"
+            fi
+        fi
+        if [ "${1:-}" = --setup ]; then exit 0; fi ;;
+esac
+exec /usr/bin/python3 -EsB "$root/app/lilt.py" "$@"

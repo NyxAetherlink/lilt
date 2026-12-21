@@ -1,3 +1,23 @@
+# Install Lilt on Debian or Ubuntu
+
+## Debian package
+
+[Download the public beta](https://github.com/NyxAetherlink/lilt/releases/download/v1.0.0-beta.1/lilt_1.0.0-beta.1_all.deb). This package targets Debian 13 with GNOME Shell 48, Wayland, PipeWire and IBus. Ubuntu GNOME support is experimental.
+
+**Switching from source?** Quit Lilt and remove its per-user integration first using `python3 "$HOME/.local/share/lilt/app/integrate.py" --remove`. The packaged version shares preferences and keyring entries, but downloads its own models in `~/.local/share/lilt-deb`. Keep the original files if you plan to switch back.
+
+Open the .deb with your graphical package installer or run this from the directory containing the download.
+
+```sh
+sudo apt install ./lilt_1.0.0-beta.1_all.deb
+```
+
+**Ubuntu GNOME (experimental)** — On GNOME versions other than 48, use Start dictation in Lilt and copy the result. The package skips Right Alt setup. Requires GNOME 46 or newer and libadwaita 1.5 or newer. Ubuntu has not been tested on a native installation.
+
+On GNOME 48, launch Lilt from Activities. On first launch you can opt into Right Alt or skip it to keep AltGr. To revisit this choice, run `/usr/bin/lilt --setup`. Sign out and back in after enabling the shortcut. [Choose a transcription engine](#choose-a-transcription-engine) before dictating.
+
+**Uninstall** — Quit Lilt. Each user who enabled the shortcut should first run `/usr/bin/lilt --remove-shortcut` in their own session to release Right Alt. Then run `sudo apt remove lilt`. Settings, model downloads and keyring secrets are kept. Use Preferences to forget keys before removal.
+
 # Install the Linux beta from source
 
 The tested configuration is Debian with GNOME 48, Wayland, PipeWire, IBus and a US keyboard. Run the setup as your desktop user. The shortcut reserves Right Alt across the desktop. If you use AltGr for typing or another shortcut, keep that layout and skip desktop integration.

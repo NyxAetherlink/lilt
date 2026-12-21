@@ -2,14 +2,26 @@
 
 # Lilt
 
-**Public beta** · [Install from source](INSTALL.md) · [Website](https://nickkronner.com/lilt) · [Testing guide](TESTING.md) · [Report a bug](https://github.com/NyxAetherlink/lilt/issues/new?template=bug.yml)
+**Public beta** · [Download .deb](https://github.com/NyxAetherlink/lilt/releases/download/v1.0.0-beta.1/lilt_1.0.0-beta.1_all.deb) · [Website](https://nickkronner.com/lilt) · [Testing guide](TESTING.md) · [Report a bug](https://github.com/NyxAetherlink/lilt/issues/new?template=bug.yml)
 
 Lilt puts spoken words at your cursor on GNOME. You can dictate a reply while keeping a link or a code snippet on your clipboard.
 
 **Tap <kbd>Right Alt</kbd> → speak → tap <kbd>Right Alt</kbd> again.** A small waveform follows your voice at the bottom of the screen. When you finish, Lilt inserts the transcript into the focused text field.
 
 > [!IMPORTANT]
-> Testing is limited. Use Lilt with caution. Check the wording and destination before sending or saving. [Install the beta from source](INSTALL.md). A packaged release is still in preparation.
+> Testing is limited. Use Lilt with caution. Check the wording and destination before sending or saving. [Read the installation guide](INSTALL.md) before switching from a source install.
+
+## Install on Debian or Ubuntu
+
+Open the downloaded .deb in your software installer, or run the following in your download folder.
+
+```sh
+sudo apt install ./lilt_1.0.0-beta.1_all.deb
+```
+
+**Ubuntu GNOME (experimental)** — On GNOME versions other than 48, use Start dictation in Lilt and copy the result. The package skips Right Alt setup. Requires GNOME 46 or newer and libadwaita 1.5 or newer. Ubuntu has not been tested on a native installation.
+
+On Debian 13 with GNOME 48, open **Lilt** from Activities. Enable Right Alt if you don't need AltGr, then sign out and back in. Choose a provider or download a model in Preferences. The package includes the GNOME extension. Models are separate.
 
 ## [Watch a dictation replay](https://nickkronner.com/lilt#demo)
 
