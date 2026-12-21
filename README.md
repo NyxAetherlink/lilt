@@ -2,14 +2,14 @@
 
 # Lilt
 
-**Limited beta** · [Website](https://nickkronner.com/lilt) · [Testing guide](TESTING.md) · [Report a bug](https://github.com/NyxAetherlink/lilt/issues/new?template=bug.yml)
+**Public beta** · [Install from source](INSTALL.md) · [Website](https://nickkronner.com/lilt) · [Testing guide](TESTING.md) · [Report a bug](https://github.com/NyxAetherlink/lilt/issues/new?template=bug.yml)
 
 Lilt puts spoken words at your cursor on GNOME. You can dictate a reply while keeping a link or a code snippet on your clipboard.
 
 **Tap <kbd>Right Alt</kbd> → speak → tap <kbd>Right Alt</kbd> again.** A small waveform follows your voice at the bottom of the screen. When you finish, Lilt inserts the transcript into the focused text field.
 
 > [!IMPORTANT]
-> Lilt is in limited testing. Check the wording and destination before sending or saving. [Install the beta from source](INSTALL.md). A packaged release is still in preparation.
+> Testing is limited. Use Lilt with caution. Check the wording and destination before sending or saving. [Install the beta from source](INSTALL.md). A packaged release is still in preparation.
 
 ## [Watch a dictation replay](https://nickkronner.com/lilt#demo)
 
